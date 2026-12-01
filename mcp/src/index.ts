@@ -1,19 +1,19 @@
 #!/usr/bin/env node
-import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
-import { registerHabitTools } from './habits.js';
-import { registerGroupTools } from './groups.js';
-import { registerJournalTools } from './journal.js';
-import { registerWorkoutTools } from './workouts.js';
+import { config as loadEnv } from 'dotenv';
+import { dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { configureClient } from './client.js';
+import { createServer } from './server.js';
 
-const server = new McpServer({ name: 'habit-tracker', version: '0.1.0' });
+const here = dirname(fileURLToPath(import.meta.url));
 
-registerHabitTools(server);
-registerGroupTools(server);
-registerJournalTools(server);
-registerWorkoutTools(server);
+// mcp/.env wins; the repo-root .env supplies the URL + anon key the web app already uses.
+loadEnv({ path: resolve(here, '../.env') });
+loadEnv({ path: resolve(here, '../../.env') });
+configureClient(process.env as Record<string, string | undefined>);
 
 // stdio is the transport: the MCP client spawns this process and talks over stdin/stdout,
 // so nothing may be written to stdout except protocol frames.
-await server.connect(new StdioServerTransport());
+await createServer().connect(new StdioServerTransport());
 console.error('habit-tracker MCP server ready');

@@ -3,14 +3,14 @@ import { z } from 'zod';
 import { getSession, unwrap } from './client.js';
 import { HabitRow, json, normalizeHabit, resolveGroup, resolveHabit, text, today } from './shared.js';
 import { effectiveValue, isAutoDone, withAutoDays } from '../../src/lib/habitState';
-import { toLocalDateStr } from '../../src/lib/date';
+import { now, toLocalDateStr } from '../../src/lib/date';
 
 const DATE = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Use YYYY-MM-DD');
 
 /** Longest run of consecutive days ending today (or the most recent logged day). */
 function currentStreak(logs: Record<string, number>): number {
   let streak = 0;
-  const cursor = new Date();
+  const cursor = now();
   for (;;) {
     const key = toLocalDateStr(cursor);
     if (!(logs[key] > 0)) break;
@@ -22,7 +22,7 @@ function currentStreak(logs: Record<string, number>): number {
 
 async function fetchLogs(habit: HabitRow, days: number) {
   const { db, user } = await getSession();
-  const from = new Date();
+  const from = now();
   from.setDate(from.getDate() - days);
   const fromStr = toLocalDateStr(from);
 

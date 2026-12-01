@@ -1,10 +1,10 @@
 import type { SupabaseClient, User } from '@supabase/supabase-js';
 import { unwrap } from './client.js';
-import { toLocalDateStr } from '../../src/lib/date';
+import { now, toLocalDateStr } from '../../src/lib/date';
 
 export const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-export const today = () => toLocalDateStr(new Date());
+export const today = () => toLocalDateStr(now());
 
 /** MCP tool results are plain text; JSON reads well and keeps field names explicit. */
 export function json(value: unknown) {

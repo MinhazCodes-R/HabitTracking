@@ -101,6 +101,33 @@ all its sets in one call), `get_workout_history`.
 - Requires the `supabase-migration-habit-state.sql` migration for the Habit state. Without it the
   server still runs — habits just all read as `daily`.
 
+## Deploying to Cloudflare Workers
+
+`src/worker.ts` serves the same tools over Streamable HTTP (stateless, JSON responses) so
+Claude.ai / Claude mobile can use it as a remote connector.
+
+```bash
+cd mcp
+npx wrangler login
+npx wrangler secret put SUPABASE_URL
+npx wrangler secret put SUPABASE_ANON_KEY
+npx wrangler secret put HABIT_EMAIL
+npx wrangler secret put HABIT_PASSWORD
+openssl rand -hex 32          # copy this, then:
+npx wrangler secret put MCP_AUTH_TOKEN
+npm run deploy
+```
+
+Connector URL: `https://habit-tracker-mcp.<your-subdomain>.workers.dev/mcp/<MCP_AUTH_TOKEN>`
+(clients that can send headers may use `/mcp` with `Authorization: Bearer <token>` instead).
+Treat that URL like a password — anyone with it can read and edit your habits. Rotate by
+putting a new `MCP_AUTH_TOKEN`.
+
+Workers run in UTC; `HABIT_TZ` (default `America/Toronto`, in `wrangler.jsonc`) decides
+which calendar day "today" is.
+
+Local Worker dev: put the same keys in `mcp/.dev.vars` and run `npm run dev`.
+
 ## Development
 
 ```bash
