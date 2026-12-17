@@ -26,12 +26,27 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setLoading(false);
     });
 
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
+      // Only an explicit sign-out (or a session we never had) clears the user; a null session
+      // from any other event must not log someone out.
+      if (!session && event !== 'SIGNED_OUT' && event !== 'INITIAL_SESSION') return;
       setSession(session);
       setUser(session?.user ?? null);
     });
 
-    return () => subscription.unsubscribe();
+    // Browsers throttle timers in background tabs / suspended PWAs, so the access token can
+    // expire while away. Re-check on resume so it refreshes instead of looking signed out.
+    const refreshOnResume = () => {
+      if (document.visibilityState === 'visible') supabase.auth.getSession();
+    };
+    document.addEventListener('visibilitychange', refreshOnResume);
+    window.addEventListener('online', refreshOnResume);
+
+    return () => {
+      subscription.unsubscribe();
+      document.removeEventListener('visibilitychange', refreshOnResume);
+      window.removeEventListener('online', refreshOnResume);
+    };
   }, []);
 
   const login = async (email: string, password: string): Promise<string | null> => {
