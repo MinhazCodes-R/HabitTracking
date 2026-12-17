@@ -1,4 +1,4 @@
-import { toLocalDateStr } from './date';
+import { now, toLocalDateStr } from './date';
 
 // A habit in the "Habit" state is one the user has internalised — they no longer want to
 // tick it off every day. Every day from `habit_since` onwards defaults to Done without writing
@@ -14,7 +14,7 @@ export interface HabitStateFields {
 export function isAutoDone(habit: HabitStateFields, dateStr: string): boolean {
   if (!habit.is_habit || !habit.habit_since) return false;
   if (dateStr < habit.habit_since) return false;
-  return dateStr <= toLocalDateStr(new Date());
+  return dateStr <= toLocalDateStr(now());
 }
 
 /** The value for a date: an explicit log wins; otherwise the goal on default-done days. */
@@ -36,7 +36,7 @@ export function withAutoDays(
   if (!habit.is_habit || !habit.habit_since) return logs;
 
   const start = habit.habit_since > from ? habit.habit_since : from;
-  const today = toLocalDateStr(new Date());
+  const today = toLocalDateStr(now());
   const end = to < today ? to : today;
   if (start > end) return logs;
 

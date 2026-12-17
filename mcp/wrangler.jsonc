@@ -1,0 +1,12 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "habit-tracker-mcp",
+  "main": "src/worker.ts",
+  "compatibility_date": "2026-11-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "vars": {
+    "HABIT_TZ": "America/Toronto"
+  }
+  // Secrets (set with `npx wrangler secret put <NAME>`):
+  //   SUPABASE_URL, SUPABASE_ANON_KEY, HABIT_EMAIL, HABIT_PASSWORD, MCP_AUTH_TOKEN
+}
